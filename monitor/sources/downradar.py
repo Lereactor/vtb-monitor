@@ -38,9 +38,12 @@ NEW_HOUR_RE = re.compile(r"Жалоб\s*-\s*(?:мало|много)\s+час:\s*
 
 def _parse_new_layout(soup, page, url):
     text = " ".join(soup.get_text(" ", strip=True).split())
-    status_re = re.compile(
-        r"Жалобы на\s+(?:ВТБ(?:\s+Брокер)?\s*)?\(?" + re.escape(page) + r"\)?\s+(в пределах обычного|выше обычного|не в пределах обычного)", re.I
-    )
+    if page == "broker.vtb.ru":
+        status_re = re.compile(r"Жалобы на\s+ВТБ Брокер\s+(в пределах обычного|выше обычного|не в пределах обычного)", re.I)
+    else:
+        status_re = re.compile(
+            r"Жалобы на\s+.*?" + re.escape(page) + r"\)?\s+(в пределах обычного|выше обычного|не в пределах обычного)", re.I
+        )
     match = status_re.search(text)
     if not match:
         return SourceResult(NAME, ERROR, "не найден статус на странице", url)

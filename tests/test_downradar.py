@@ -147,3 +147,12 @@ def test_2026_layout_problem_uses_threshold():
     result = downradar.parse(html, "db.vtb.ru")
     assert result.status == OUTAGE
     assert result.details == "выше обычного, жалоб за час: 3"
+
+
+BROKER_2026_HTML = (Path(__file__).parent / "fixtures" / "downradar_broker_2026_layout.html").read_text(encoding="utf-8")
+
+
+def test_broker_2026_layout_is_ok():
+    result = downradar.parse(BROKER_2026_HTML, "broker.vtb.ru")
+    assert result.status == OK
+    assert result.details == "в пределах обычного, жалоб за час: 0"
