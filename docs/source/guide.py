@@ -36,7 +36,7 @@ guide = """ℹ️ Памятка (обновлена 22.10.2026): оповеща
 Где что лежит:
 • Сайт: https://lereactor.github.io/vtb-monitor-live/ — статус сейчас, все сбои, аналитика
 • Код: github.com/Lereactor/vtb-monitor (список сервисов — monitor/services.py)
-• Сервер: 4VPS 193.233.84.69, таймер vtb-monitor.timer
+• Сервер: VPS, таймер vtb-monitor.timer (адрес — только в локальной конфигурации)
 • Пересылка в Telegram: GitHub workflow «notify» (с VPS Telegram заблокирован)
 • Токен GitHub на VPS истекает в октябре 2027 — тогда перестанет приходить ☀️"""
 
