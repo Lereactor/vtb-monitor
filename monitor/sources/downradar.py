@@ -33,12 +33,37 @@ def _find_status(soup, page):
     return None
 
 
+NEW_HOUR_RE = re.compile(r"Жалоб\s*-\s*(?:мало|много)\s+час:\s*(\d+)", re.I)
+
+
+def _parse_new_layout(soup, page, url):
+    text = " ".join(soup.get_text(" ", strip=True).split())
+    status_re = re.compile(
+        r"Жалобы на\s+(?:ВТБ(?:\s+Брокер)?\s*)?\(?" + re.escape(page) + r"\)?\s+(в пределах обычного|выше обычного|не в пределах обычного)", re.I
+    )
+    match = status_re.search(text)
+    if not match:
+        return SourceResult(NAME, ERROR, "не найден статус на странице", url)
+    status = match.group(1).lower()
+    hour = NEW_HOUR_RE.search(text)
+    if hour is None:
+        if status == "в пределах обычного":
+            return SourceResult(NAME, OK, status, url)
+        return SourceResult(NAME, ERROR, f"{status}, но не найдено число жалоб за час (страница изменилась?)", url)
+    details = f"{status}, жалоб за час: {hour.group(1)}"
+    if status == "в пределах обычного":
+        return SourceResult(NAME, OK, details, url)
+    if int(hour.group(1)) < MIN_HOUR_COMPLAINTS_BY_PAGE.get(page, MIN_HOUR_COMPLAINTS):
+        return SourceResult(NAME, OK, details + " (мало для тревоги)", url)
+    return SourceResult(NAME, OUTAGE, details, url)
+
+
 def parse(html, page=PAGE):
     url = _url(page)
     soup = BeautifulSoup(html, "html.parser")
     status = _find_status(soup, page)
     if status is None:
-        return SourceResult(NAME, ERROR, "не найден статус на странице", url)
+        return _parse_new_layout(soup, page, url)
     hour = HOUR_RE.search(soup.get_text(" "))
     if hour is None:
         # the thresholds need the count: without it every "есть проблемы" would be an alert

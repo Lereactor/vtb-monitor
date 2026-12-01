@@ -129,3 +129,21 @@ def test_missing_hour_count_is_error():
         result = downradar.parse(page_html, "db.vtb.ru")
         assert result.status == ERROR
         assert "не найдено число жалоб" in result.details
+
+
+DB_2026_HTML = (Path(__file__).parent / "fixtures" / "downradar_2026_layout.html").read_text(encoding="utf-8")
+
+
+def test_2026_layout_is_ok():
+    result = downradar.parse(DB_2026_HTML, "db.vtb.ru")
+    assert result.status == OK
+    assert result.details == "в пределах обычного, жалоб за час: 0"
+
+
+def test_2026_layout_problem_uses_threshold():
+    html = DB_2026_HTML.replace("в пределах обычного", "выше обычного")
+    html = re.sub(r"Жалоб - (?:мало|много)", "Жалоб - много", html)
+    html = re.sub(r"час: <b>\d+</b>", "час: <b>3</b>", html)
+    result = downradar.parse(html, "db.vtb.ru")
+    assert result.status == OUTAGE
+    assert result.details == "выше обычного, жалоб за час: 3"
